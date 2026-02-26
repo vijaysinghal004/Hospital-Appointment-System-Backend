@@ -59,14 +59,17 @@ if (req.file) {
 
 exports.editDoctor = async (req, res) => {
   try {
+    const user = await User.findById(req.userId);
 
-    if (req.user.role !== "owner") {
+    if (!user || user.role !== "owner") {
       return res.status(403).json({
         message: "Only owner can edit doctor"
       });
     }
 
-    const { doctorId } = req.params;
+
+
+    const { docId } = req.params;
 
     const updateData = { ...req.body };
 if (req.file) {
@@ -76,7 +79,7 @@ if (req.file) {
 
 
     const doctor = await Doctor.findOneAndUpdate(
-      { doctorId },
+      { docId },
       updateData,
       { new: true }
     );
@@ -141,9 +144,9 @@ exports.getAllDoctors = async (req, res) => {
 exports.getDoctorById = async (req, res) => {
   try {
 
-    const { doctorId } = req.params;
+    const { docId } = req.params;
 
-    const doctor = await Doctor.findOne({ doctorId });
+    const doctor = await Doctor.findOne({ docId });
 
     res.json(doctor);
 

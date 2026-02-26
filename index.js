@@ -10,6 +10,7 @@ const app = express();
 const authRoute = require("./routes/authRoute");
 const userRoute = require("./routes/userRoute");
 const doctorRoute = require("./routes/doctorRoute");
+// const ownerRoute=require("./routes/OwnerRoute.js")
 
 // Database connection
 connectDB();
@@ -27,6 +28,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
 app.use("/api/doctor", doctorRoute);
+// app.use("/api/owner",ownerRoute)
 
 // Test route
 app.get("/", (req, res) => {
