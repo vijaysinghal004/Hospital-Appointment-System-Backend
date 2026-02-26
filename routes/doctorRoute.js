@@ -45,6 +45,6 @@ doctorRoute.get("/get-all-doctors", getAllDoctors);
 doctorRoute.get("/get-doctor/:doctorId", getDoctorById);
 
 //book-appointment
-doctorRoute.post("/book-appointment", bookAppointment);
+doctorRoute.post("/book-appointment",isAuth, bookAppointment);
 
 module.exports = doctorRoute;

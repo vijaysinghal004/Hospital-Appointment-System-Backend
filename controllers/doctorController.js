@@ -1,3 +1,4 @@
+const appointmentModel = require("../models/appointmentModel");
 const Doctor = require("../models/doctorModel");
 const User = require("../models/userModel");
 const uploadOnCloudinary = require("../utils/Cloudinary");
@@ -159,33 +160,74 @@ exports.getDoctorById = async (req, res) => {
 };
 
 
+// exports.bookAppointment = async (req, res) => {
+
+//   try {
+
+//     const { specialization } = req.body;
+
+//     // Find available doctors of that specialization
+//     const doctors = await Doctor.find({
+//       specialization,
+//       $expr: { $lt: ["$currentAppointments", "$maxDailyPatients"] }
+//     }).sort({ currentAppointments: 1 });
+
+//     // If no doctor available
+//     if (doctors.length === 0) {
+//       return res.status(400).json({
+//         message: "All doctors are fully booked"
+//       });
+//     }
+
+//     // Select doctor with fewest appointments
+//     const selectedDoctor = doctors[0];
+
+//     selectedDoctor.currentAppointments += 1;
+//     await selectedDoctor.save();
+
+//     res.json({
+//       message: "Appointment booked successfully",
+//       doctor: selectedDoctor
+//     });
+
+//   } catch (err) {
+//     res.status(500).json({
+//       message: "Booking failed",
+//       error: err.message
+//     });
+//   }
+// };
 exports.bookAppointment = async (req, res) => {
   try {
-
     const { specialization } = req.body;
 
-    // Find available doctors of that specialization
     const doctors = await Doctor.find({
       specialization,
       $expr: { $lt: ["$currentAppointments", "$maxDailyPatients"] }
     }).sort({ currentAppointments: 1 });
 
-    // If no doctor available
     if (doctors.length === 0) {
       return res.status(400).json({
         message: "All doctors are fully booked"
       });
     }
 
-    // Select doctor with fewest appointments
     const selectedDoctor = doctors[0];
 
+    // increase count
     selectedDoctor.currentAppointments += 1;
     await selectedDoctor.save();
 
+    const appointment = await appointmentModel.create({
+      user: req.userId,
+      doctor: selectedDoctor._id,
+      specialization: selectedDoctor.specialization,
+      consultationFee: selectedDoctor.consultationFee,
+    });
+
     res.json({
       message: "Appointment booked successfully",
-      doctor: selectedDoctor
+      appointment
     });
 
   } catch (err) {
